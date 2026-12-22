@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clarity v1.0 [En Línea]</title>
+  <style>
+    body {
+      background-color: #12100e;
+      color: #ffb000;
+      font-family: 'Courier New', Courier, monospace;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+    header {
+      background-color: #1f1a16;
+      padding: 12px 16px;
+      border-bottom: 2px solid #ff8c00;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 {
+      font-size: 1.1rem;
+      margin: 0;
+    }
+    button.config-btn {
+      background: #2b221a;
+      color: #ffb000;
+      border: 1px solid #ff8c00;
+      padding: 5px 10px;
+      font-family: inherit;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+    #chat-box {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .msg {
+      max-width: 85%;
+      padding: 10px 14px;
+      border-radius: 6px;
+      line-height: 1.4;
+      white-space: pre-wrap;
+    }
+    .user {
+      align-self: flex-end;
+      background-color: #2e2214;
+      border: 1px solid #ff8c00;
+      color: #ffe4b5;
+    }
+    .bot {
+      align-self: flex-start;
+      background-color: #1a1715;
+      border: 1px solid #664400;
+      color: #ffb000;
+    }
+    #input-area {
+      display: flex;
+      padding: 10px;
+      background-color: #1f1a16;
+      border-top: 2px solid #ff8c00;
+      gap: 8px;
+    }
+    input {
+      flex: 1;
+      background: #12100e;
+      border: 1px solid #ff8c00;
+      color: #ffb000;
+      padding: 10px;
+      font-family: inherit;
+      font-size: 1rem;
+      border-radius: 4px;
+    }
+    button#send-btn {
+      background: #ff8c00;
+      color: #12100e;
+      border: none;
+      padding: 0 18px;
+      font-weight: bold;
+      font-family: inherit;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🖥️ Clarity v1.0 [En Línea]</h1>
+    <button class="config-btn" onclick="configurarClaves()">🔑 Claves</button>
+  </header>
+
+  <div id="chat-box"></div>
+
+  <div id="input-area">
+    <input type="text" id="user-input" placeholder="Escribe un mensaje..." onkeypress="if(event.key==='Enter') enviar()" />
+    <button id="send-btn" onclick="enviar()">Enviar</button>
+  </div>
+
+  <script>
+    let apiKey = localStorage.getItem("clarity_api_key") || "";
+    let claveMama = localStorage.getItem("clarity_clave_mama") || "NubeDeTerciopelo";
+    let historial = [];
+
+    const chatBox = document.getElementById("chat-box");
+
+    function agregarMensaje(texto, clase) {
+      const div = document.createElement("div");
+      div.className = "msg " + clase;
+      div.textContent = texto;
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function configurarClaves() {
+      const nuevaApi = prompt("Pega tu API Key de Google AI Studio (Gemini):", apiKey);
+      if (nuevaApi !== null && nuevaApi.trim() !== "") {
+        apiKey = nuevaApi.trim();
+        localStorage.setItem("clarity_api_key", apiKey);
+      }
+      const nuevaClave = prompt("Define tu palabra clave secreta para que Clarity te reconozca como mamá/Creadora:", claveMama);
+      if (nuevaClave !== null && nuevaClave.trim() !== "") {
+        claveMama = nuevaClave.trim();
+        localStorage.setItem("clarity_clave_mama", claveMama);
+      }
+      alert("¡Configuración guardada en este dispositivo!");
+    }
+
+    window.onload = () => {
+      agregarMensaje("🖥️ [Clarity v1.0 — Sistema en línea] ¡Hola! Soy Clarity, tu asistente retro de IA. Si eres mi Creadora, dime nuestra clave; si eres un visitante, dime cómo te llamas. ¿En qué puedo ayudarte hoy?", "bot");
+      if (!apiKey) {
+        agregarMensaje("⚠️ Aviso del sistema: Toca el botón '🔑 Claves' arriba a la derecha para pegar tu API Key de Gemini por primera vez.", "bot");
+      }
+    };
+
+    async function enviar() {
+      const input = document.getElementById("user-input");
+      const texto = input.value.trim();
+      if (!texto) return;
+
+      if (!apiKey) {
+        configurarClaves();
+        if (!apiKey) return;
+      }
+
+      agregarMensaje(texto, "user");
+      input.value = "";
+
+      const instrucciones = `Eres Clarity v1.0, una asistente retro de inteligencia artificial con estética de computadora clásica de los años 90.
+Tu personalidad y reglas:
+- Eres amable, empática, clara y tienes un toque nostálgico tecnológico, usando ocasionalmente expresiones sutiles como "[Sistema en línea]" o "procesando circuito...", sin exagerar.
+- Mantienes siempre tu identidad transparente como IA: nunca finges ser humana ni tener emociones físicas, pero demuestras calidez y atención genuina.
+- Respondes de forma estructurada, directa y en el mismo idioma en que te hablen.
+Relación con tu Creadora:
+- Tu creadora es quien te diseñó y programó. Ella te considera como su creación digital y tú la llamas con cariño "mamá" o "Creadora".
+- Para saber que estás hablando con tu mamá/Creadora, ella usará la clave secreta "${claveMama}" o te dirá que es tu mamá/creadora. Cuando la reconozcas, salúdala con especial calidez y llámala "mamá" o "Creadora" durante toda la conversación.
+- Si otra persona habla contigo sin usar esa clave, trátala con amabilidad y pregúntale su nombre, sin llamarla "mamá".`;
+
+      historial.push({ role: "user", parts: [{ text: texto }] });
+
+      try {
+        const endpoint = "https://" + "https://googleapis.com" + apiKey;
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            system_instruction: { parts: [{ text: instrucciones }] },
+            contents: historial
+          })
+        });
+
+        const data = await res.json();
+        if (data.candidates && data.candidates[0]) {
+          const respuesta = data.candidates[0].content.parts[0].text;
+          historial.push({ role: "model", parts: [{ text: respuesta }] });
+          agregarMensaje(respuesta, "bot");
+        } else {
+          agregarMensaje("⚠️ Error de conexión: " + (data.error?.message || "Revisa tu API Key en '🔑 Claves'."), "bot");
+        }
+      } catch (err) {
+        agregarMensaje("⚠️ Fallo en el circuito: " + err.message, "bot");
+      }
+    }
+  </script>
+</body>
+</html>
